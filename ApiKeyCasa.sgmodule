@@ -1,0 +1,16 @@
+#!name=大肥鱼 ApiKeyCasa 每日签到
+#!desc=apikey.casa 多账号每日自动签到：打开网页登录自动捕获凭证，Token 过期用刷新令牌自动续期。脚本远程托管，自动更新。
+#!arguments=签到小时:9,签到分钟:5, Token获取开关:"", 清空账号:""
+#!category=每日签到
+#!author=Muse
+#!arguments-desc=签到小时\n每日自动任务的执行时间-小时（0-23），默认 9。\n\n签到分钟\n每日自动任务的执行时间-分钟（0-59），默认 5。\n\nToken获取开关\n填写 # 即可禁用 Token 捕获（抓到凭证后建议填上，减少 MITM 暴露），默认留空。\n\n清空账号\n默认留空（正常每日签到）。手动运行前填写：0 = 清空全部账号；1 = 清除账号 1；2 = 清除账号 2；……依次类推。填好后手动运行一次「ApiKeyCasa Checkin」即执行清除并通知，不会再继续签到；清完请改回留空，否则下次定时任务还会继续清除。
+
+[Script]
+{{{Token获取开关}}} ApiKeyCasa CaptureReq = type=http-request, pattern=^https:\/\/apikey\.casa\/api\/v1\/, requires-body=true, max-size=131072, script-path=https://raw.githubusercontent.com/huge19930201/surge-modules/main/ApiKeyCasaCapture.js
+
+{{{Token获取开关}}} ApiKeyCasa CaptureResp = type=http-response, pattern=^https:\/\/apikey\.casa\/api\/v1\/(auth\/(login|refresh|me)|user\/profile), requires-body=true, max-size=262144, script-path=https://raw.githubusercontent.com/huge19930201/surge-modules/main/ApiKeyCasaCapture.js
+
+ApiKeyCasa Checkin = type=cron, cronexp="{{{签到分钟}}} {{{签到小时}}} * * *", argument=clear={{{清空账号}}}, script-path=https://raw.githubusercontent.com/huge19930201/surge-modules/main/ApiKeyCasaCheckin.js, timeout=120
+
+[MITM]
+hostname = %APPEND% apikey.casa
