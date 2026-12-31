@@ -70,7 +70,9 @@ function handleCapture() {
   const accounts = loadAccounts();
   const idx = accounts.findIndex((a) => a.pin === ck.pt_pin);
   const isNew = idx === -1;
-  const changed = isNew || accounts[idx].cookie !== cookieStr;
+  const oldCk = isNew ? {} : cookieMap(accounts[idx].cookie);
+  const changed = isNew || oldCk.pt_key !== ck.pt_key ||
+    (ck.wskey && oldCk.wskey !== ck.wskey);
   const acc = isNew ? { pin: ck.pt_pin } : accounts[idx];
   acc.cookie = cookieStr;
   if (ua && /jdapp|JD4iPhone/i.test(ua)) acc.ua = ua;
@@ -220,7 +222,7 @@ function readClearArg() {
 
 (async function main() {
   const url = (typeof $request !== "undefined" && $request && $request.url) || "";
-  if (/^https:\/\/(api\.m\.jd\.com\/client\.action\?functionId=signBean|(me-api|wq)\.jd\.com\/user_new\/info\/GetJDUserInfoUnion)/.test(url)) {
+  if (/^https:\/\/(api\.m\.jd\.com\/client\.action|me-api\.jd\.com\/|wq\.jd\.com\/user_new\/|bean\.m\.jd\.com\/)/.test(url)) {
     return handleCapture();
   }
 
