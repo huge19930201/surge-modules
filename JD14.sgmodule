@@ -1,0 +1,15 @@
+#!name=京东 每日签到（精简版）
+#!desc=京东 App 每日签到领京豆 + 京豆余额汇总：打开京东自动抓取登录态存本地，每天定时签到。只做低频签到，不做任务刷豆。脚本远程托管于本仓库。
+#!arguments=签到小时:8, 签到分钟:25, 抓取开关:"", 清空账号:""
+#!category=每日签到
+#!author=Muse
+#!arguments-desc=签到小时 / 签到分钟\n每日自动任务的执行时间，默认 08:25（脚本内另有随机延迟）。签到时刻 Surge 需处于开启状态。\n\n抓取开关\n默认留空（开启抓取，打开京东 App 自动刷新登录态）。填写 # 可禁用抓取；pt_key 过期后需重新打开抓取并进一次京东「我的」或「领京豆」页面。\n\n清空账号\n默认留空。手动运行前填写：0 = 清空全部账号；1 = 清除账号 1；2 = 清除账号 2。填好后手动运行一次「JD Checkin」即执行清除，清完请改回留空。
+
+[Script]
+{{{抓取开关}}} JD Capture = type=http-request, pattern=^https:\/\/([a-z0-9-]+\.)+jd\.com\/, requires-body=true, full-header-mode=true, max-size=1048576, timeout=15, script-path=https://raw.githubusercontent.com/huge19930201/surge-modules/main/JDCheckinV18.js
+{{{抓取开关}}} JD Capture Resp = type=http-response, pattern=^https:\/\/([a-z0-9-]+\.)+jd\.com\/, requires-body=true, full-header-mode=true, max-size=1048576, timeout=15, script-path=https://raw.githubusercontent.com/huge19930201/surge-modules/main/JDCheckinV18.js
+
+JD Checkin = type=cron, cronexp="{{{签到分钟}}} {{{签到小时}}} * * *", wake-system=true, timeout=120, script-path=https://raw.githubusercontent.com/huge19930201/surge-modules/main/JDCheckinV18.js, argument=clear={{{清空账号}}}&pin={{{账号pin}}}
+
+[MITM]
+hostname = %APPEND% *.jd.com
